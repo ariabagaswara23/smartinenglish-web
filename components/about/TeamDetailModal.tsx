@@ -10,8 +10,9 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { GraduationCap, Briefcase, User, BookOpen, Sparkles } from 'lucide-react'
+import { GraduationCap, Briefcase, User, BookOpen } from 'lucide-react'
 import { TeamMember } from '@/types/team'
+import { formatExperienceYears, parseEducationList } from '@/lib/team-utils'
 
 interface TeamDetailModalProps {
     member: TeamMember | null
@@ -39,12 +40,9 @@ export function TeamDetailModal({ member, isOpen, onClose }: TeamDetailModalProp
     if (!member) return null
 
     const isTeacher = member.type === 'teacher'
-    const educations = Array.isArray(member.education)
-        ? member.education.filter(Boolean)
-        : (typeof member.education === 'string' && member.education.trim())
-            ? [member.education.trim()]
-            : []
+    const educations = parseEducationList(member.education)
     const hasEducation = educations.length > 0
+    const formattedExperience = formatExperienceYears(member.experience_years, 'long')
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -126,7 +124,7 @@ export function TeamDetailModal({ member, isOpen, onClose }: TeamDetailModalProp
                     {(hasEducation || member.experience_years) && (
                         <div className="space-y-3.5 mb-6">
                             {/* Experience Row */}
-                            {member.experience_years && (
+                            {formattedExperience && (
                                 <div className="rounded-2xl border p-4 bg-gradient-to-br from-amber-50/70 via-white to-amber-50/30 border-amber-200/60 shadow-xs flex items-center justify-between gap-4">
                                     <div className="flex items-center gap-3.5">
                                         <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 shadow-xs">
@@ -137,9 +135,7 @@ export function TeamDetailModal({ member, isOpen, onClose }: TeamDetailModalProp
                                                 Pengalaman
                                             </p>
                                             <p className="text-base font-bold text-slate-900 mt-0.5">
-                                                {member.experience_years.toLowerCase().includes('tahun') || member.experience_years.toLowerCase().includes('thn')
-                                                    ? member.experience_years
-                                                    : `${member.experience_years} Tahun`}
+                                                {formattedExperience}
                                             </p>
                                         </div>
                                     </div>
